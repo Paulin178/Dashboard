@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord - Plan d'Entraînement</title>
+    <!-- Chargement de Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Configuration de la police Inter et le thème sombre/fluo */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000; /* Fond noir absolu */
+            color: #ffffff; /* Texte principal blanc pur */
+        }
+        /* Définition de la couleur d'accent (Vert Lime Fluo) */
+        .accent-lime {
+            background-color: #CCFF00; /* Vert Fluo Vif */
+            color: #000000;
+        }
+        .text-accent-lime {
+            color: #CCFF00; /* Vert Fluo pour le texte */
+        }
+        
+        /* Styles pour les éléments avec du volume */
+        .card {
+            box-shadow: 0 8px 30px rgba(204, 255, 0, 0.1), 0 0 15px rgba(204, 255, 0, 0.05); /* Ombre légère fluo */
+            border-radius: 10px;
+            background-color: #111111; /* Cartes plus sombres pour le contraste */
+            border: 1px solid #333333;
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(204, 255, 0, 0.15), 0 0 20px rgba(204, 255, 0, 0.1);
+        }
+
+        /* Style pour la barre de progression */
+        .progress-bar-container {
+            height: 14px; /* Plus de volume */
+            background-color: #1a1a1a;
+            border-radius: 7px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+        }
+        .progress-bar {
+            height: 100%;
+            transition: width 0.5s ease-in-out;
+            background-color: #CCFF00; /* Couleur d'accent */
+            box-shadow: 0 0 10px #CCFF00; /* Effet lumineux */
+        }
+        
+        /* Style pour une ligne complétée (Noir très subtil) */
+        .completed-row {
+            background-color: #0a0a0a; /* Ligne complétée très sombre */
+            opacity: 1;
+            border-left: 5px solid #CCFF00; /* Marque de complétion fluo */
+        }
+        
+        /* Style de l'onglet actif (Minimaliste) */
+        .tab-active {
+            color: #CCFF00 !important;
+            font-weight: 700;
+            border-bottom: 2px solid #CCFF00 !important;
+            background-color: transparent !important;
+        }
+        /* Style des onglets inactifs */
+        #week-tabs button {
+            background-color: transparent !important;
+            color: #666666 !important; /* Gris clair pour un look épuré */
+            transition: color 0.15s ease-in-out;
+            padding-bottom: 8px;
+        }
+        #week-tabs button:hover {
+            color: #aaaaaa !important;
+        }
+
+        /* Style spécifique du tableau */
+        .table-header-bg {
+            background-color: #1a1a1a;
+        }
+        .table-footer-bg {
+            background-color: #1a1a1a;
+            border-top: 2px solid #CCFF00;
+            box-shadow: 0 -5px 10px rgba(0, 0, 0, 0.5);
+        }
+        /* Style pour les champs de saisie */
+        .input-field {
+            background-color: #0a0a0a; /* Champ très sombre */
+            border: 1px solid #333333;
+            color: #ffffff;
+            padding: 8px 12px;
+            border-radius: 4px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.6);
+        }
+        .input-field:focus {
+            border-color: #CCFF00;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(204, 255, 0, 0.4);
+        }
+        /* Checkbox style */
+        .checkbox-day {
+            accent-color: #CCFF00; /* Définit la couleur du coche sur le vert fluo */
+            filter: drop-shadow(0 0 2px #CCFF00); /* Effet de lumière */
+        }
+        /* Style pour les icônes de chaussures (le Swoosh) */
+        .shoe-icon-svg {
+            height: 24px; 
+            width: 24px;
+            margin-right: 8px; 
+            flex-shrink: 0;
+            color: #CCFF00; /* Vert Fluo pour le Swoosh */
+            filter: drop-shadow(0 0 3px #CCFF00); /* Effet néon */
+        }
+        .text-neon {
+            text-shadow: 0 0 5px #CCFF00, 0 0 10px rgba(204, 255, 0, 0.5);
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-10">
+
+    <div id="app" class="max-w-7xl mx-auto">
+        <!-- En-tête du Tableau de Bord --><header class="mb-10">
+            <!-- Titre principal mis à jour --><h1 class="text-5xl font-extrabold text-white mb-2 uppercase tracking-widest text-neon">PERFORMANCE DASHBOARD</h1>
+            <!-- Sous-titre mis à jour --><p class="text-2xl text-accent-lime font-semibold tracking-wide">Paulin CHESTIER</p>
+        </header>
+
+        <!-- Section Objectifs & Informations --><div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
+            <!-- Objectifs --><div class="card p-6 lg:col-span-2">
+                <h2 class="text-2xl font-bold text-white mb-4 flex items-center border-b pb-3 border-gray-800">
+                    <!-- Nouveau logo (Étoile) --><svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-accent-lime mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11.04 7.64L12 3m0 0l.96 4.64L17.5 9.5l-4.5 4.5 1 5-5-2.5-5 2.5 1-5-4.5-4.5 5.5-1.86z" />
+                    </svg>
+                    OBJECTIFS DE PERFORMANCE
+                </h2>
+                <ul class="space-y-4 text-gray-400">
+                    <li class="flex items-start">
+                        <span class="text-accent-lime mr-2 text-xl font-extrabold">&#10003;</span>
+                        <div class="flex-1">
+                            <span class="font-extrabold text-white">Long Terme :</span> Atteindre 10 km en 35 minutes.
+                        </div>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-accent-lime mr-2 text-xl font-extrabold">&#10003;</span>
+                        <div class="flex-1">
+                            <span class="font-extrabold text-white">Court Terme (Volume) :</span> Atteindre et maintenir 70 km par semaine.
+                        </div>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-accent-lime mr-2 text-xl font-extrabold">&#10003;</span>
+                        <div class="flex-1">
+                            <span class="font-extrabold text-white">Endurance Spécifique :</span> Préparation pour les courses de Cross et 10km route.
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Infos Perso --><div class="card p-6">
+                <h2 class="text-2xl font-bold text-white mb-4 flex items-center border-b pb-3 border-gray-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-gray-500 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                    INFORMATIONS PERSONNELLES
+                </h2>
+                <div class="space-y-3 text-gray-400">
+                    <p><span class="font-extrabold text-white">Âge :</span> 21 ans</p>
+                    <p><span class="font-extrabold text-white">Taille :</span> 1m85</p>
+                    <p><span class="font-extrabold text-white">Poids :</span> 73 kg</p>
+                    <!-- Nouveau temps sur 10km --><p><span class="font-extrabold text-white">Temps sur 10km :</span> 38'06"</p>
+                    <hr class="my-4 border-gray-800">
+                    
+                    <p class="pt-1 text-sm font-extrabold text-accent-lime uppercase tracking-widest">MATÉRIEL DE COURSE</p>
+                    
+                    <!-- Chaussures d'Entraînement avec icône chaussure --><div class="flex items-start mt-2">
+                        <svg class="shoe-icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M10.5 4.5l-4.5 9h5l-1.5 6 4.5-9h-5l1.5-6z" fill="#CCFF00"/>
+                            <path fill-rule="evenodd" d="M15.15 4.15a1 1 0 00-1.07-.37l-4.22 1.34-1.47 5.76a1 1 0 00.58 1.15l.38.16 3.99 1.63a1 1 0 001.21-.5l1.9-4.83a1 1 0 00-.28-1.12l-2.03-1.63z" clip-rule="evenodd"/>
+                        </svg>
+                        <div>
+                            <span class="font-semibold text-gray-300">Entraînement :</span> Pegasus 38 
+                        </div>
+                    </div>
+                    
+                    <!-- Chaussures Jour de Course avec icône chaussure --><div class="flex items-start">
+                         <svg class="shoe-icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M10.5 4.5l-4.5 9h5l-1.5 6 4.5-9h-5l1.5-6z" fill="#CCFF00"/>
+                            <path fill-rule="evenodd" d="M15.15 4.15a1 1 0 00-1.07-.37l-4.22 1.34-1.47 5.76a1 1 0 00.58 1.15l.38.16 3.99 1.63a1 1 0 001.21-.5l1.9-4.83a1 1 0 00-.28-1.12l-2.03-1.63z" clip-rule="evenodd"/>
+                        </svg>
+                        <div>
+                            <span class="font-semibold text-gray-300">Jour de course :</span> Vaporfly Next% 2
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Kilométrage Hebdomadaire --><div class="card p-6 mb-10">
+            <h2 class="text-2xl font-bold text-white mb-4 flex items-center border-b pb-3 border-gray-800">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-accent-lime mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                </svg>
+                ÉVOLUTION DU VOLUME (13 SEMAINES)
+            </h2>
+            <div id="weekly-mileage" class="space-y-4">
+                <!-- Les barres de progression seront générées ici par JavaScript --></div>
+        </div>
+
+        <!-- Section Détail de l'Entraînement par Semaine --><div class="card p-6">
+            <h2 class="text-2xl font-bold text-white mb-4 flex items-center border-b pb-3 border-gray-800">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-accent-lime mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h.01M11 11h.01M15 11h.01M17 17h.01M17 13h.01M17 9h.01M19 21H5a2 2 0 01-2-2V7a2 2 0 012-2h14a2 2 0 012 2v12a2 2 0 01-2 2z" />
+                </svg>
+                PLAN DÉTAILLÉ - SEMAINE <span id="current-week-title" class="ml-1 text-accent-lime">3</span>
+            </h2>
+
+            <!-- Onglets de Navigation --><div id="week-tabs" class="flex flex-wrap gap-2 mb-6 border-b-2 border-gray-800">
+                <!-- Les boutons d'onglets seront générés ici par JavaScript --></div>
+
+            <!-- Tableau du Plan Hebdomadaire --><div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-800">
+                    <thead class="table-header-bg">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Fait ?</th>
+                            <th scope="col" class="px-3 py-3 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Jour</th>
+                            <th scope="col" class="px-3 py-3 text-center text-xs font-bold text-gray-400 uppercase tracking-wider">Réalisé (km)</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Type de Séance Réalisée</th>
+                        </tr>
+                    </thead>
+                    <tbody id="daily-schedule-body" class="divide-y divide-gray-800 text-gray-400">
+                        <!-- Le contenu sera rempli par JavaScript --></tbody>
+                    <tfoot class="table-footer-bg">
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap font-extrabold text-white text-right uppercase" colspan="2">Objectif Attendu</td>
+                            <td id="weekly-total-planned" class="px-3 py-4 whitespace-nowrap font-extrabold text-accent-lime text-center text-lg"></td>
+                            <td class="px-3 py-4 whitespace-nowrap font-extrabold text-white text-right uppercase" colspan="1">Total Réalisé</td>
+                            <td id="weekly-total-realized" class="px-6 py-4 whitespace-nowrap font-extrabold text-accent-lime text-left text-lg"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript pour générer la section Évolution du Kilométrage et gérer les onglets --><script>
+        // --- DONNÉES DU PLAN D'ENTRAÎNEMENT ---
+        const TRAINING_PLAN = {
+            // Totaux hebdomadaires
+            mileage: {
+                1: 20, 2: 30, 3: 38, 4: 42, 5: 45, 6: 50, 7: 53, 8: 56, 9: 60,
+                10: 62, 11: 65, 12: 67, 13: 70
+            },
+            // Détails journaliers (Semaine 3 est exacte, les autres sont des estimations structurées)
+            details: {
+                1: [ // 20 km
+                    { day: 'Lundi', km: 0, type: 'Repos' },
+                    { day: 'Mardi', km: 5, type: 'Footing léger' },
+                    { day: 'Mercredi', km: 0, type: 'Repos' },
+                    { day: 'Jeudi', km: 7, type: 'Footing' },
+                    { day: 'Vendredi', km: 0, type: 'Repos' },
+                    { day: 'Samedi', km: 8, type: 'Sortie longue douce' },
+                    { day: 'Dimanche', km: 0, type: 'Repos' }
+                ],
+                2: [ // 30 km
+                    { day: 'Lundi', km: 0, type: 'Repos / Vélo 30min' },
+                    { day: 'Mardi', km: 7, type: 'Footing' },
+                    { day: 'Mercredi', km: 5, type: 'Footing léger' },
+                    { day: 'Jeudi', km: 8, type: 'Footing + éducatifs' },
+                    { day: 'Vendredi', km: 0, type: 'Repos' },
+                    { day: 'Samedi', km: 10, type: 'Sortie longue' },
+                    { day: 'Dimanche', km: 0, type: 'Repos' }
+                ],
+                3: [ // 38 km (Données exactes de l'utilisateur)
+                    { day: 'Lundi', km: 0, type: 'Cross-training (vélo 30 min)' },
+                    { day: 'Mardi', km: 8.70, type: 'Course à pied' },
+                    { day: 'Mercredi', km: 6, type: 'Footing léger (Récupération)' },
+                    { day: 'Jeudi', km: 9, type: 'Footing + Éducatifs (Technique)' },
+                    { day: 'Vendredi', km: 0, type: 'Repos' },
+                    { day: 'Samedi', km: 11.5, type: 'Sortie Longue (Endurance)' }, // Moyenne de 11-12 pour le total
+                    { day: 'Dimanche', km: 3, type: 'Décrassage (Récupération)' }
+                ],
+                4: [ // 42 km
+                    { day: 'Lundi', km: 0, type: 'Repos' },
+                    { day: 'Mardi', km: 10, type: 'Tempo / VMA courte' },
+                    { day: 'Mercredi', km: 6, type: 'Footing léger' },
+                    { day: 'Jeudi', km: 10, type: 'Footing + PPG' },
+                    { day: 'Vendredi', km: 0, type: 'Repos' },
+                    { day: 'Samedi', km: 16, type: 'Sortie longue' },
+                    { day: 'Dimanche', km: 0, type: 'Repos' }
+                ],
+                5: [ // 45 km
+                    { day: 'Lundi', km: 0, type: 'Repos / Vélo' },
+                    { day: 'Mardi', km: 8, type: 'VMA longue' },
+                    { day: 'Mercredi', km: 7, type: 'Footing' },
+                    { day: 'Jeudi', km: 10, type: 'Footing + Lignes droites' },
+                    { day: 'Vendredi', km: 0, type: 'Repos' },
+                    { day: 'Samedi', km: 20, type: 'Sortie longue' },
+                    { day: 'Dimanche', km: 0, type: 'Repos' }
+                ],
+                6: [ // 50 km
+                    { day: 'Lundi', km: 0, type: 'Repos' },
+                    { day: 'Mardi', km: 12, type: 'Seuil' },
+                    { day: 'Mercredi', km: 6, type: 'Footing léger' },
+                    { day: 'Jeudi', km: 10, type: 'Footing + Technique' },
+                    { day: 'Vendredi', km: 0, type: 'Repos' },
+                    { day: 'Samedi', km: 22, type: 'Sortie longue' },
+                    { day: 'Dimanche', km: 0, type: 'Repos' }
+                ],
+                7: [ // 53 km
+                    { day: 'Lundi', km: 0, type: 'Repos' },
+                    { day: 'Mardi', km: 10, type: 'VMA courte/longue' },
+                    { day: 'Mercredi', km: 8, type: 'Footing' },
+                    { day: 'Jeudi', km: 10, type: 'Footing' },
+                    { day: 'Vendredi', km: 0, type: 'Repos' },
+                    { day: 'Samedi', km: 25, type: 'Sortie longue' },
+                    { day: 'Dimanche', km: 0, type: 'Repos' }
+                ],
+                8: [ // 56 km
+                    { day: 'Lundi', km: 0, type: 'Repos' },
+                    { day: 'Mardi', km: 12, type: 'Seuil' },
+                    { day: 'Mercredi', km: 8, type: 'Footing léger' },
+                    { day: 'Jeudi', km: 10, type: 'Footing + PPG' },
+                    { day: 'Vendredi', km: 0, type: 'Repos' },
+                    { day: 'Samedi', km: 26, type: 'Sortie longue' },
+                    { day: 'Dimanche', km: 0, type: 'Repos' }
+                ],
+                9: [ // 60 km
+                    { day: 'Lundi', km: 0, type: 'Repos / Natation' },
+                    { day: 'Mardi', km: 12, type: 'VMA longue' },
+                    { day: 'Mercredi', km: 10, type: 'Footing' },
+                    { day: 'Jeudi', km: 10, type: 'Footing + Éducatifs' },
+                    { day: 'Vendredi', km: 0, type: 'Repos' },
+                    { day: 'Samedi', km: 28, type: 'Sortie très longue' },
+                    { day: 'Dimanche', km: 0, type: 'Repos' }
+                ],
+                10: [ // 62 km
+                    { day: 'Lundi', km: 0, type: 'Repos' },
+                    { day: 'Mardi', km: 15, type: 'Tempo' },
+                    { day: 'Mercredi', km: 7, type: 'Footing léger' },
+                    { day: 'Jeudi', km: 10, type: 'Footing' },
+                    { day: 'Vendredi', km: 0, type: 'Repos' },
+                    { day: 'Samedi', km: 30, type: 'Sortie très longue' },
+                    { day: 'Dimanche', km: 0, type: 'Repos' }
+                ],
+                11: [ // 65 km
+                    { day: 'Lundi', km: 0, type: 'Repos' },
+                    { day: 'Mardi', km: 15, type: 'VMA et Seuil' },
+                    { day: 'Mercredi', km: 10, type: 'Footing' },
+                    { day: 'Jeudi', km: 10, type: 'Footing + Technique' },
+                    { day: 'Vendredi', km: 0, type: 'Repos' },
+                    { day: 'Samedi', km: 30, type: 'Sortie très longue' },
+                    { day: 'Dimanche', km: 0, type: 'Repos' }
+                ],
+                12: [ // 67 km
+                    { day: 'Lundi', km: 0, type: 'Repos' },
+                    { day: 'Mardi', km: 15, type: 'Seuil' },
+                    { day: 'Mercredi', km: 12, type: 'Footing' },
+                    { day: 'Jeudi', km: 10, type: 'Footing' },
+                    { day: 'Vendredi', km: 0, type: 'Repos' },
+                    { day: 'Samedi', km: 30, type: 'Sortie très longue' },
+                    { day: 'Dimanche', km: 0, type: 'Repos' }
+                ],
+                13: [ // 70 km
+                    { day: 'Lundi', km: 0, type: 'Repos' },
+                    { day: 'Mardi', km: 15, type: 'Tempo' },
+                    { day: 'Mercredi', km: 15, type: 'Footing' },
+                    { day: 'Jeudi', km: 10, type: 'Footing + Éducatifs' },
+                    { day: 'Vendredi', km: 0, type: 'Repos' },
+                    { day: 'Samedi', km: 30, type: 'Sortie très longue (Pic)' },
+                    { day: 'Dimanche', km: 0, type: 'Repos' }
+                ],
+            }
+        };
+
+        const MAX_MILEAGE = 70;
+        let activeWeek = 3; // On commence par la semaine 3 (la semaine actuelle selon les données fournies)
+
+        // --- FONCTIONS DE LOGIQUE ---
+
+        // 1. Gère l'affichage de l'évolution du kilométrage 
+        function renderWeeklyMileage() {
+            const container = document.getElementById('weekly-mileage');
+            if (!container) return;
+            container.innerHTML = '';
+
+            Object.entries(TRAINING_PLAN.mileage).forEach(([week, km]) => {
+                const weekNum = parseInt(week);
+                const isCurrent = weekNum === activeWeek;
+                const percentage = (km / MAX_MILEAGE) * 100;
+
+                const weekElement = document.createElement('div');
+                weekElement.className = `flex flex-col space-y-2 p-3 ${isCurrent ? 'bg-gray-900 border border-accent-lime' : 'bg-gray-800'} rounded-lg transition duration-300`;
+
+                const header = document.createElement('div');
+                header.className = 'flex justify-between items-center text-sm font-medium';
+                header.innerHTML = `
+                    <span class="${isCurrent ? 'text-accent-lime font-bold' : 'text-gray-400'}">
+                        Semaine ${week} 
+                    </span>
+                    <span class="${isCurrent ? 'text-white font-extrabold' : 'text-gray-200'} text-lg">
+                        ${km} km
+                    </span>
+                `;
+
+                const barContainer = document.createElement('div');
+                barContainer.className = 'progress-bar-container';
+                
+                const bar = document.createElement('div');
+                bar.className = 'progress-bar';
+                bar.style.width = `${percentage}%`;
+                barContainer.appendChild(bar);
+
+                weekElement.appendChild(header);
+                weekElement.appendChild(barContainer);
+                container.appendChild(weekElement);
+            });
+        }
+
+        // 2. Gère les onglets de sélection de semaine
+        function renderTabs() {
+            const tabsContainer = document.getElementById('week-tabs');
+            if (!tabsContainer) return;
+            tabsContainer.innerHTML = '';
+
+            Object.keys(TRAINING_PLAN.mileage).forEach(week => {
+                const weekNum = parseInt(week);
+                const tabButton = document.createElement('button');
+                tabButton.textContent = `S${weekNum}`; // Raccourci pour l'épure
+                tabButton.className = `px-3 py-2 text-base font-medium transition-colors duration-150 ease-in-out`;
+                tabButton.setAttribute('data-week', weekNum);
+
+                if (weekNum === activeWeek) {
+                    tabButton.classList.add('tab-active');
+                }
+
+                tabButton.addEventListener('click', () => changeWeek(weekNum));
+                tabsContainer.appendChild(tabButton);
+            });
+        }
+
+        // 3. Change l'affichage de la semaine active
+        function changeWeek(weekNum) {
+            activeWeek = weekNum;
+            document.getElementById('current-week-title').textContent = activeWeek;
+
+            // Met à jour la classe CSS des onglets
+            document.querySelectorAll('#week-tabs button').forEach(button => {
+                button.classList.remove('tab-active');
+                if (parseInt(button.dataset.week) === activeWeek) {
+                    button.classList.add('tab-active');
+                }
+            });
+
+            // Redessine le tableau et charge les coches
+            renderDailySchedule(weekNum);
+            renderWeeklyMileage(); // Pour mettre en surbrillance la semaine actuelle dans la progression
+        }
+        
+        // Calcule et affiche le total hebdomadaire réalisé (et planifié)
+        function calculateAndDisplayTotal(weekNum) {
+            const inputs = document.querySelectorAll(`#daily-schedule-body input[data-day-key][type="number"]`);
+            let realizedTotal = 0;
+            const realizedData = JSON.parse(localStorage.getItem(`realized_week_${weekNum}`)) || {};
+
+            inputs.forEach(input => {
+                const dayKey = input.dataset.dayKey;
+                const value = parseFloat(input.value) || 0;
+                realizedTotal += value;
+                
+                // Mettre à jour les données locales au moment du calcul
+                realizedData[dayKey] = {
+                    km: value,
+                    type: document.querySelector(`#daily-schedule-body input[data-day-key="${dayKey}"][type="text"]`).value || ''
+                };
+            });
+            
+            // Sauvegarder les réalisations de la semaine
+            localStorage.setItem(`realized_week_${weekNum}`, JSON.stringify(realizedData));
+
+            const realizedTotalDisplay = document.getElementById('weekly-total-realized');
+            const plannedTotalDisplay = document.getElementById('weekly-total-planned');
+            
+            if (realizedTotalDisplay) {
+                realizedTotalDisplay.textContent = `${realizedTotal.toFixed(1)} km`;
+            }
+            if (plannedTotalDisplay) {
+                const weeklyPlanned = TRAINING_PLAN.mileage[weekNum];
+                plannedTotalDisplay.textContent = `${weeklyPlanned} km`;
+            }
+        }
+
+        // 4. Dessine le tableau détaillé pour la semaine active
+        function renderDailySchedule(weekNum) {
+            const body = document.getElementById('daily-schedule-body');
+            const weekDetails = TRAINING_PLAN.details[weekNum];
+            
+            if (!body || !weekDetails) return;
+
+            // Récupère les données sauvegardées (achèvement et réalisation)
+            const completions = JSON.parse(localStorage.getItem(`completion_week_${weekNum}`)) || {};
+            const realizedData = JSON.parse(localStorage.getItem(`realized_week_${weekNum}`)) || {};
+            
+            let html = '';
+            weekDetails.forEach(session => {
+                const dayKey = session.day.toLowerCase();
+                const isCompleted = completions[dayKey] === true;
+                const rowClass = isCompleted ? 'completed-row' : 'bg-transparent hover:bg-gray-900'; 
+                const checkedAttr = isCompleted ? 'checked' : '';
+
+                const realizedKm = realizedData[dayKey]?.km !== undefined ? realizedData[dayKey].km : '';
+                const realizedType = realizedData[dayKey]?.type || '';
+
+                // On utilise la distance planifiée pour l'affichage, même si on ne la garde pas dans la colonne dédiée
+                const plannedKm = session.km; 
+                let plannedTypeClass = 'text-gray-400';
+                if (session.type.includes('Repos')) plannedTypeClass = 'text-red-500';
+                else if (session.type.includes('longue')) plannedTypeClass = 'text-accent-lime'; // Fluo
+                else if (session.type.includes('léger') || session.type.includes('Récupération')) plannedTypeClass = 'text-green-500';
+                else if (session.type.includes('VMA') || session.type.includes('Seuil') || session.type.includes('Tempo')) plannedTypeClass = 'text-blue-400';
+                else if (session.type.includes('Cross-training')) plannedTypeClass = 'text-yellow-400';
+
+
+                html += `
+                    <tr data-day="${dayKey}" class="${rowClass} transition-colors duration-200">
+                        <td class="px-6 py-4 whitespace-nowrap text-center">
+                            <input type="checkbox" data-day-key="${dayKey}" class="h-5 w-5 border-gray-600 bg-gray-900 rounded focus:ring-accent-lime checkbox-day" ${checkedAttr}>
+                        </td>
+                        <td class="px-3 py-4 whitespace-nowrap font-semibold text-white">${session.day}</td>
+                        <td class="px-3 py-4 whitespace-nowrap">
+                            <input type="number" step="0.1" data-day-key="${dayKey}" value="${realizedKm}" class="input-field w-20 text-center km-input" placeholder="${plannedKm}">
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <input type="text" data-day-key="${dayKey}" value="${realizedType}" class="input-field" placeholder="${session.type}">
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            body.innerHTML = html;
+            
+            // Calcul et affichage initial
+            calculateAndDisplayTotal(weekNum);
+
+            // Réattache les écouteurs d'événements
+            attachInputListeners(weekNum);
+            attachCheckboxListeners(weekNum);
+        }
+
+        // 5. Attache les écouteurs aux champs de saisie
+        function attachInputListeners(weekNum) {
+            const inputs = document.querySelectorAll('#daily-schedule-body input.km-input, #daily-schedule-body input[type="text"]');
+            
+            inputs.forEach(input => {
+                input.addEventListener('input', () => {
+                    const dayKey = input.dataset.dayKey;
+                    const realizedData = JSON.parse(localStorage.getItem(`realized_week_${weekNum}`)) || {};
+                    
+                    // Mise à jour de la réalisation spécifique (km ou type)
+                    if (input.type === 'number') {
+                        realizedData[dayKey] = {
+                            km: parseFloat(input.value) || 0,
+                            type: realizedData[dayKey]?.type || document.querySelector(`input[data-day-key="${dayKey}"][type="text"]`).value || ''
+                        };
+                        calculateAndDisplayTotal(weekNum);
+                    } else if (input.type === 'text') {
+                        realizedData[dayKey] = {
+                            km: parseFloat(document.querySelector(`input[data-day-key="${dayKey}"][type="number"]`).value) || 0,
+                            type: input.value
+                        };
+                    }
+                    
+                    // Sauvegarde dans localStorage
+                    localStorage.setItem(`realized_week_${weekNum}`, JSON.stringify(realizedData));
+                });
+            });
+        }
+        
+        // 6. Attache les écouteurs aux cases à cocher
+        function attachCheckboxListeners(weekNum) {
+            const checkboxes = document.querySelectorAll('#daily-schedule-body .checkbox-day');
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', (event) => {
+                    const isChecked = event.target.checked;
+                    const dayKey = event.target.dataset.dayKey;
+                    const row = event.target.closest('tr');
+                    
+                    // 6a. Mettre à jour le style de la ligne
+                    if (isChecked) {
+                        row.classList.add('completed-row');
+                        row.classList.remove('bg-transparent', 'hover:bg-gray-900');
+                    } else {
+                        row.classList.remove('completed-row');
+                        row.classList.add('bg-transparent', 'hover:bg-gray-900');
+                    }
+                    
+                    // 6b. Mettre à jour la sauvegarde locale pour la semaine active
+                    try {
+                        const STORAGE_KEY = `completion_week_${weekNum}`;
+                        const currentCompletions = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+                        currentCompletions[dayKey] = isChecked;
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(currentCompletions));
+                    } catch (error) {
+                         // Utilisation de console.error au lieu d'alert
+                        console.error("Erreur de sauvegarde locale:", error);
+                    }
+                });
+            });
+        }
+        
+        // 7. Initialise les semaines 1 et 2 comme complétées
+        function initializePastWeeks() {
+            // Initialisation des semaines 1 et 2 pour marquer le travail déjà fait
+            for (let i = 1; i <= 2; i++) {
+                const completionKey = `completion_week_${i}`;
+                const realizedKey = `realized_week_${i}`;
+                const isInitialized = localStorage.getItem(completionKey) !== null;
+                
+                if (!isInitialized) {
+                    const completion = {};
+                    const realized = {};
+                    TRAINING_PLAN.details[i].forEach(session => {
+                        const dayKey = session.day.toLowerCase();
+                        completion[dayKey] = true;
+                        realized[dayKey] = { km: parseFloat(session.km) || 0, type: session.type };
+                    });
+                    localStorage.setItem(completionKey, JSON.stringify(completion));
+                    localStorage.setItem(realizedKey, JSON.stringify(realized));
+                }
+            }
+        }
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialisation des semaines passées (S1 et S2) comme terminées
+            initializePastWeeks();
+            
+            // Initialisation des éléments de l'interface
+            renderTabs();
+            // Affiche la semaine par défaut (Semaine 3)
+            renderDailySchedule(activeWeek); 
+            renderWeeklyMileage(); 
+        });
+    </script>
+
+</body>
+</html>
