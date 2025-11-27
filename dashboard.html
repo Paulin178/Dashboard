@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <!-- Meta viewport essentiel pour le responsive -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tableau de Bord - Plan d'Entraînement</title>
     <!-- Chargement de Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
@@ -70,6 +71,8 @@
             color: #666666 !important; /* Gris clair pour un look épuré */
             transition: color 0.15s ease-in-out;
             padding-bottom: 8px;
+            /* Optimisation Mobile: pour que les onglets ne soient pas trop serrés */
+            min-width: 50px; 
         }
         #week-tabs button:hover {
             color: #aaaaaa !important;
@@ -92,6 +95,8 @@
             padding: 8px 12px;
             border-radius: 4px;
             box-shadow: inset 0 1px 3px rgba(0,0,0,0.6);
+            /* Optimisation Mobile: réduit la taille du padding pour gagner de la place */
+            padding: 4px 6px; 
         }
         .input-field:focus {
             border-color: #CCFF00;
@@ -115,25 +120,44 @@
         .text-neon {
             text-shadow: 0 0 5px #CCFF00, 0 0 10px rgba(204, 255, 0, 0.5);
         }
+
+        /* Optimisation pour les petits écrans (Tailwind ne gère pas cela avec des classes ici) */
+        @media (max-width: 640px) {
+            .app-container {
+                /* Padding réduit sur mobile */
+                padding: 10px; 
+            }
+            .title-mobile {
+                /* Réduction de la taille du titre */
+                font-size: 2rem; 
+            }
+            .subtitle-mobile {
+                /* Réduction de la taille du sous-titre */
+                font-size: 1.25rem;
+            }
+        }
     </style>
 </head>
 <body class="p-4 sm:p-10">
 
-    <div id="app" class="max-w-7xl mx-auto">
-        <!-- En-tête du Tableau de Bord --><header class="mb-10">
-            <!-- Titre principal mis à jour --><h1 class="text-5xl font-extrabold text-white mb-2 uppercase tracking-widest text-neon">PERFORMANCE DASHBOARD</h1>
-            <!-- Sous-titre mis à jour --><p class="text-2xl text-accent-lime font-semibold tracking-wide">Paulin CHESTIER</p>
+    <div id="app" class="max-w-7xl mx-auto app-container">
+        <!-- En-tête du Tableau de Bord --><header class="mb-8 sm:mb-10">
+            <!-- Titre principal mis à jour (taille responsive) -->
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-white mb-1 uppercase tracking-widest text-neon title-mobile">PERFORMANCE DASHBOARD</h1>
+            <!-- Sous-titre mis à jour (taille responsive) -->
+            <p class="text-xl sm:text-2xl text-accent-lime font-semibold tracking-wide subtitle-mobile">Paulin CHESTIER</p>
         </header>
 
-        <!-- Section Objectifs & Informations --><div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
-            <!-- Objectifs --><div class="card p-6 lg:col-span-2">
-                <h2 class="text-2xl font-bold text-white mb-4 flex items-center border-b pb-3 border-gray-800">
-                    <!-- Nouveau logo (Étoile) --><svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-accent-lime mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <!-- Section Objectifs & Informations (empilement sur mobile) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 mb-8 sm:mb-10">
+            <!-- Objectifs (prend toute la largeur sur mobile) --><div class="card p-4 sm:p-6 lg:col-span-2">
+                <h2 class="text-xl sm:text-2xl font-bold text-white mb-3 flex items-center border-b pb-2 border-gray-800">
+                    <!-- Nouveau logo (Étoile) --><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sm:h-7 sm:w-7 text-accent-lime mr-2 sm:mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M11.04 7.64L12 3m0 0l.96 4.64L17.5 9.5l-4.5 4.5 1 5-5-2.5-5 2.5 1-5-4.5-4.5 5.5-1.86z" />
                     </svg>
                     OBJECTIFS DE PERFORMANCE
                 </h2>
-                <ul class="space-y-4 text-gray-400">
+                <ul class="space-y-3 text-gray-400 text-sm sm:text-base">
                     <li class="flex items-start">
                         <span class="text-accent-lime mr-2 text-xl font-extrabold">&#10003;</span>
                         <div class="flex-1">
@@ -155,21 +179,21 @@
                 </ul>
             </div>
 
-            <!-- Infos Perso --><div class="card p-6">
-                <h2 class="text-2xl font-bold text-white mb-4 flex items-center border-b pb-3 border-gray-800">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-gray-500 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <!-- Infos Perso (prend toute la largeur sur mobile) --><div class="card p-4 sm:p-6">
+                <h2 class="text-xl sm:text-2xl font-bold text-white mb-3 flex items-center border-b pb-2 border-gray-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sm:h-7 sm:w-7 text-gray-500 mr-2 sm:mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
                     INFORMATIONS PERSONNELLES
                 </h2>
-                <div class="space-y-3 text-gray-400">
+                <div class="space-y-2 text-gray-400 text-sm sm:text-base">
                     <p><span class="font-extrabold text-white">Âge :</span> 21 ans</p>
                     <p><span class="font-extrabold text-white">Taille :</span> 1m85</p>
                     <p><span class="font-extrabold text-white">Poids :</span> 73 kg</p>
                     <!-- Nouveau temps sur 10km --><p><span class="font-extrabold text-white">Temps sur 10km :</span> 38'06"</p>
-                    <hr class="my-4 border-gray-800">
+                    <hr class="my-3 border-gray-800">
                     
-                    <p class="pt-1 text-sm font-extrabold text-accent-lime uppercase tracking-widest">MATÉRIEL DE COURSE</p>
+                    <p class="pt-1 text-xs sm:text-sm font-extrabold text-accent-lime uppercase tracking-widest">MATÉRIEL DE COURSE</p>
                     
                     <!-- Chaussures d'Entraînement avec icône chaussure --><div class="flex items-start mt-2">
                         <svg class="shoe-icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -194,9 +218,9 @@
             </div>
         </div>
 
-        <!-- Section Kilométrage Hebdomadaire --><div class="card p-6 mb-10">
-            <h2 class="text-2xl font-bold text-white mb-4 flex items-center border-b pb-3 border-gray-800">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-accent-lime mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <!-- Section Kilométrage Hebdomadaire --><div class="card p-4 sm:p-6 mb-8 sm:mb-10">
+            <h2 class="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center border-b pb-2 border-gray-800">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sm:h-7 sm:w-7 text-accent-lime mr-2 sm:mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                 </svg>
                 ÉVOLUTION DU VOLUME (13 SEMAINES)
@@ -205,35 +229,36 @@
                 <!-- Les barres de progression seront générées ici par JavaScript --></div>
         </div>
 
-        <!-- Section Détail de l'Entraînement par Semaine --><div class="card p-6">
-            <h2 class="text-2xl font-bold text-white mb-4 flex items-center border-b pb-3 border-gray-800">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-accent-lime mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <!-- Section Détail de l'Entraînement par Semaine --><div class="card p-4 sm:p-6">
+            <h2 class="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center border-b pb-2 border-gray-800">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sm:h-7 sm:w-7 text-accent-lime mr-2 sm:mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h.01M11 11h.01M15 11h.01M17 17h.01M17 13h.01M17 9h.01M19 21H5a2 2 0 01-2-2V7a2 2 0 012-2h14a2 2 0 012 2v12a2 2 0 01-2 2z" />
                 </svg>
                 PLAN DÉTAILLÉ - SEMAINE <span id="current-week-title" class="ml-1 text-accent-lime">3</span>
             </h2>
 
-            <!-- Onglets de Navigation --><div id="week-tabs" class="flex flex-wrap gap-2 mb-6 border-b-2 border-gray-800">
+            <!-- Onglets de Navigation --><div id="week-tabs" class="flex flex-wrap gap-1 sm:gap-2 mb-4 sm:mb-6 border-b-2 border-gray-800">
                 <!-- Les boutons d'onglets seront générés ici par JavaScript --></div>
 
-            <!-- Tableau du Plan Hebdomadaire --><div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-800">
+            <!-- Tableau du Plan Hebdomadaire (Utilisation du scroll horizontal pour mobile) -->
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-800 text-sm">
                     <thead class="table-header-bg">
                         <tr>
-                            <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Fait ?</th>
-                            <th scope="col" class="px-3 py-3 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Jour</th>
-                            <th scope="col" class="px-3 py-3 text-center text-xs font-bold text-gray-400 uppercase tracking-wider">Réalisé (km)</th>
-                            <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Type de Séance Réalisée</th>
+                            <th scope="col" class="px-3 sm:px-6 py-2 sm:py-3 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Fait ?</th>
+                            <th scope="col" class="px-2 sm:px-3 py-2 sm:py-3 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Jour</th>
+                            <th scope="col" class="px-2 sm:px-3 py-2 sm:py-3 text-center text-xs font-bold text-gray-400 uppercase tracking-wider min-w-[75px]">Réalisé (km)</th>
+                            <th scope="col" class="px-3 sm:px-6 py-2 sm:py-3 text-left text-xs font-bold text-gray-400 uppercase tracking-wider min-w-[150px]">Type de Séance Réalisée</th>
                         </tr>
                     </thead>
                     <tbody id="daily-schedule-body" class="divide-y divide-gray-800 text-gray-400">
                         <!-- Le contenu sera rempli par JavaScript --></tbody>
                     <tfoot class="table-footer-bg">
                         <tr>
-                            <td class="px-6 py-4 whitespace-nowrap font-extrabold text-white text-right uppercase" colspan="2">Objectif Attendu</td>
-                            <td id="weekly-total-planned" class="px-3 py-4 whitespace-nowrap font-extrabold text-accent-lime text-center text-lg"></td>
-                            <td class="px-3 py-4 whitespace-nowrap font-extrabold text-white text-right uppercase" colspan="1">Total Réalisé</td>
-                            <td id="weekly-total-realized" class="px-6 py-4 whitespace-nowrap font-extrabold text-accent-lime text-left text-lg"></td>
+                            <td class="px-3 sm:px-6 py-3 whitespace-nowrap font-extrabold text-white text-right uppercase text-xs sm:text-base" colspan="2">Objectif Attendu</td>
+                            <td id="weekly-total-planned" class="px-2 sm:px-3 py-3 whitespace-nowrap font-extrabold text-accent-lime text-center text-sm sm:text-lg"></td>
+                            <td class="px-2 sm:px-3 py-3 whitespace-nowrap font-extrabold text-white text-right uppercase text-xs sm:text-base" colspan="1">Total Réalisé</td>
+                            <td id="weekly-total-realized" class="px-3 sm:px-6 py-3 whitespace-nowrap font-extrabold text-accent-lime text-left text-sm sm:text-lg"></td>
                         </tr>
                     </tfoot>
                 </table>
@@ -388,15 +413,16 @@
                 const percentage = (km / MAX_MILEAGE) * 100;
 
                 const weekElement = document.createElement('div');
+                // Ajustement des classes pour le mobile
                 weekElement.className = `flex flex-col space-y-2 p-3 ${isCurrent ? 'bg-gray-900 border border-accent-lime' : 'bg-gray-800'} rounded-lg transition duration-300`;
 
                 const header = document.createElement('div');
-                header.className = 'flex justify-between items-center text-sm font-medium';
+                header.className = 'flex justify-between items-center text-xs sm:text-sm font-medium'; // Réduit la taille du texte sur mobile
                 header.innerHTML = `
                     <span class="${isCurrent ? 'text-accent-lime font-bold' : 'text-gray-400'}">
                         Semaine ${week} 
                     </span>
-                    <span class="${isCurrent ? 'text-white font-extrabold' : 'text-gray-200'} text-lg">
+                    <span class="${isCurrent ? 'text-white font-extrabold' : 'text-gray-200'} text-sm sm:text-lg">
                         ${km} km
                     </span>
                 `;
@@ -425,7 +451,7 @@
                 const weekNum = parseInt(week);
                 const tabButton = document.createElement('button');
                 tabButton.textContent = `S${weekNum}`; // Raccourci pour l'épure
-                tabButton.className = `px-3 py-2 text-base font-medium transition-colors duration-150 ease-in-out`;
+                tabButton.className = `px-2 sm:px-3 py-2 text-xs sm:text-base font-medium transition-colors duration-150 ease-in-out`; // Ajustement de la taille du texte et du padding
                 tabButton.setAttribute('data-week', weekNum);
 
                 if (weekNum === activeWeek) {
@@ -521,15 +547,15 @@
 
                 html += `
                     <tr data-day="${dayKey}" class="${rowClass} transition-colors duration-200">
-                        <td class="px-6 py-4 whitespace-nowrap text-center">
-                            <input type="checkbox" data-day-key="${dayKey}" class="h-5 w-5 border-gray-600 bg-gray-900 rounded focus:ring-accent-lime checkbox-day" ${checkedAttr}>
+                        <td class="px-3 sm:px-6 py-2 sm:py-4 whitespace-nowrap text-center">
+                            <input type="checkbox" data-day-key="${dayKey}" class="h-4 w-4 sm:h-5 sm:w-5 border-gray-600 bg-gray-900 rounded focus:ring-accent-lime checkbox-day" ${checkedAttr}>
                         </td>
-                        <td class="px-3 py-4 whitespace-nowrap font-semibold text-white">${session.day}</td>
-                        <td class="px-3 py-4 whitespace-nowrap">
-                            <input type="number" step="0.1" data-day-key="${dayKey}" value="${realizedKm}" class="input-field w-20 text-center km-input" placeholder="${plannedKm}">
+                        <td class="px-2 sm:px-3 py-2 sm:py-4 whitespace-nowrap font-semibold text-white">${session.day}</td>
+                        <td class="px-2 sm:px-3 py-2 sm:py-4 whitespace-nowrap">
+                            <input type="number" step="0.1" data-day-key="${dayKey}" value="${realizedKm}" class="input-field w-full text-center km-input" placeholder="${plannedKm}">
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <input type="text" data-day-key="${dayKey}" value="${realizedType}" class="input-field" placeholder="${session.type}">
+                        <td class="px-3 sm:px-6 py-2 sm:py-4 whitespace-nowrap">
+                            <input type="text" data-day-key="${dayKey}" value="${realizedType}" class="input-field w-full" placeholder="${session.type}">
                         </td>
                     </tr>
                 `;
